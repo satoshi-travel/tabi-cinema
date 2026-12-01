@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "旅シネマ",
+  "short_name": "旅シネマ",
+  "lang": "ja",
+  "description": "写真や動画から旅の映像を作る。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f3fa",
+  "theme_color": "#f6f3fa",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

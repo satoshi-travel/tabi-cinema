@@ -1,0 +1,139 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>旅シネマ</title>
+<meta name="description" content="写真や動画を選んで、地球儀から旅先へズームする旅の映像を作る。">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; img-src 'self' file: data: blob:; media-src blob:; manifest-src 'self' file:; connect-src https://photon.komoot.io https://ja.wikipedia.org https://en.wikipedia.org https://cyberjapandata.gsi.go.jp https://tiles.maps.eox.at; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f6f3fa">
+<meta name="apple-mobile-web-app-title" content="旅シネマ">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#221c29;background:#f6f3fa;font:16px system-ui,sans-serif}main,#intro{width:min(100%,540px);margin:auto;background:white;min-height:100dvh}main{padding:26px clamp(18px,5vw,38px);padding-bottom:max(30px,env(safe-area-inset-bottom))}header{text-align:center;padding:12px 0 28px}h1{font-family:"Yu Mincho",YuMincho,"Hiragino Mincho ProN",serif;font-size:27px;font-weight:500;letter-spacing:.16em;margin:8px}h2{font-size:24px;margin:14px 0}label{display:block;margin:15px 0}small,.muted{color:#686070}button,input,select{font:inherit}button,select,input:not([type=checkbox]){border:1px solid #ded5e6;background:white;padding:11px 14px;border-radius:13px;color:inherit}input:not([type=checkbox]){width:100%}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}.primary{width:100%;margin:12px 0;background:linear-gradient(110deg,#682add,#cf237d);color:white;border:0;font-weight:700}.row{display:flex;gap:8px;align-items:center}.row input{min-width:0}.row button{flex-shrink:0}.result{display:block;text-align:left;width:100%;margin:7px 0}.chosen{background:#f4eafb;border-color:#9058d5}#pin{width:100%;max-height:180px;border-radius:12px;cursor:crosshair;touch-action:none}#media{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}#media button{position:relative;padding:0;overflow:hidden;aspect-ratio:1;border:0;background:#eee}#media img{width:100%;height:100%;object-fit:cover}#media b{position:absolute;bottom:6px;right:6px;background:#762bbb;color:white;border-radius:20px;padding:3px 8px}input[type=file]{max-width:100%;font-size:14px;color:#686070}input::file-selector-button{font:inherit;font-weight:700;color:#6627bc;background:#f3eafb;border:1px solid #e1d0f5;border-radius:11px;padding:10px 13px;margin-right:9px;cursor:pointer}video{display:block;width:100%;max-height:58vh;background:#15101c;border-radius:14px}progress{width:100%;accent-color:#862ac7}#notice{color:#9a2361;white-space:pre-wrap}#intro{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;z-index:3;opacity:1;transition:opacity .5s ease}#intro.dismissed{opacity:0;pointer-events:none}#introScene{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .5s ease}#introScene.visible{opacity:1}#intro[hidden], [hidden]{display:none!important}#intro img.fly{position:absolute;width:42%;aspect-ratio:4/3;object-fit:cover;border:3px solid white;box-shadow:0 4px 20px #38224e4d;animation:fly 2.5s ease-in both;animation-delay:var(--delay)}@keyframes fly{from{opacity:0;transform:translate(0,0) scale(.05)}18%{opacity:1}to{opacity:0;transform:translate(var(--x),var(--y)) scale(2.6) rotate(var(--r))}}#introText{text-align:center;font-family:"Yu Mincho",YuMincho,"Hiragino Mincho ProN",serif;font-size:clamp(19px,5vw,25px);z-index:2}.appear{animation:appear .22s ease-out both}@keyframes appear{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+#titleOptions{border:0;padding:0;margin:22px 0}.title-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:8px}.title-option{position:relative;display:block;margin:0;border:1px solid #ded5e6;border-radius:12px;overflow:hidden;text-align:center;padding-bottom:7px;cursor:pointer}.title-option:has(input:checked){border-color:#862ac7;box-shadow:0 0 0 1px #862ac7}.title-option input{position:absolute;top:6px;left:6px;accent-color:#862ac7}.title-option canvas{display:block;width:100%;height:auto;margin-bottom:6px;background:#292337}.title-option span{font-size:13px}#titleOptions legend{font-weight:700}
+#imageryCaption{display:block;width:100%;margin-top:6px}
+#captionPanel{margin:18px 0}
+#captionPanel label{margin-bottom:10px}
+#imageryCaption{padding:10px;font:inherit;font-size:14px;color:inherit;border:1px solid #ded5e6;border-radius:12px;resize:vertical}
+#captionNotice{margin-left:8px}
+#shareVideo{width:100%;margin:0 0 12px}
+#dataUse{margin-top:28px;font-size:14px}
+#dataUse summary{cursor:pointer}
+#importNotice:not(:empty),#orderNotice:not(:empty){display:block;margin:8px 0;white-space:pre-wrap;color:#8b2c52}
+#orderList{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+#orderList li,.order-ghost{display:grid;grid-template-columns:1.4em minmax(0,1fr) auto 44px;align-items:center;gap:clamp(4px,2vw,10px);padding:8px;min-height:80px;border:1px solid #e9dfe9;border-radius:14px;background:#fcf9fc}
+#orderList .dragging{opacity:.38}
+#orderList .drop-before{box-shadow:0 -3px #842aca}
+#orderList .drop-after{box-shadow:0 3px #842aca}
+.order-ghost{position:fixed;z-index:5;pointer-events:none;box-shadow:0 8px 28px #3f1e4f44;border-color:#9853c6}
+.order-thumb{position:relative;width:min(100%,160px);aspect-ratio:16/10;background:#ede5ed;border-radius:9px;overflow:hidden;display:grid;place-items:center;color:#694786}
+.order-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.order-thumb .thumb-play{position:absolute;right:5px;bottom:5px;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;background:#271736d9;color:white;font-size:12px}
+.order-buttons{display:flex;gap:4px}
+.order-buttons button{padding:0;width:44px;height:44px;border-radius:11px;background:#ede0fa;border-color:#d6b6ec;color:#5d258f;font-size:20px;font-weight:700}
+.order-buttons button:last-child{background:#f7e1f0;border-color:#ebbad9;color:#8a225c}
+.order-handle{display:grid;place-items:center;min-height:52px;border-radius:11px;background:#7225b0;color:white;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;font-size:24px}
+#videoCuts{display:grid;gap:7px}
+#videoCuts button{display:grid;grid-template-columns:minmax(75px,112px) minmax(0,1fr);align-items:center;gap:12px;text-align:left;padding:8px;border-color:#e0c9ee;background:#faf4fe;color:#4a2464}
+#videoCuts button small{display:block;margin-top:4px}
+#historyDelete{display:block;width:100%;margin-top:12px;color:#a22951;border-color:#e8bdce}
+#historyDeleteDialog{width:min(92%,410px);border:1px solid #eadce7;border-radius:16px;padding:18px;color:inherit}
+#historyDeleteDialog::backdrop{background:#21152888}
+#historyDeleteDialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px}
+#historyDeleteConfirm{background:#a22951;color:white;border-color:#a22951}
+#clipDialog{width:min(92%,430px);border:1px solid #ded5e6;border-radius:16px;padding:18px;background:#fff;color:inherit}
+#clipDialog::backdrop{background:#21152888}
+#clipDialog h2{overflow-wrap:anywhere}
+#clipVideo{max-height:42vh;object-fit:contain}
+#clipStart{padding:0;width:100%;accent-color:#862ac7}
+.clip-actions{display:flex;gap:6px;flex-wrap:wrap}
+#exportDecoder{position:fixed;left:-20px;top:0;width:4px;height:4px;overflow:hidden;pointer-events:none}
+#exportDecoder video{width:4px;height:4px}
+#home{text-align:center;min-height:calc(100dvh - 56px);align-content:center;padding:20px 0}
+main:has(#home:not([hidden])),main:has(#history:not([hidden])),main:has(#historyDetail:not([hidden])){background:linear-gradient(150deg,#fcfaff,#f6f0fa)}
+#home .home-mark{width:clamp(86px,27vw,128px);display:block;margin:0 auto 14px}
+#home h1{margin:0 0 46px;font-size:clamp(32px,8vw,43px);color:#311b3b}
+#home button,#historySave,#historyShare{width:100%;min-height:50px;font-weight:700}
+#home .primary{margin:0 0 12px}
+#openHistory{color:#3f254d;background:#fff9;border-color:#ba93da}
+#history h2,#historyDetail h2{text-align:center;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;color:#311b3b;overflow-wrap:anywhere}
+#history .muted,#historyDate{text-align:center}
+#historyList{list-style:none;margin:22px 0;padding:0;display:grid;gap:10px}
+.history-item{display:grid;grid-template-columns:clamp(82px,31%,132px) minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:8px;border-color:#e4d6ec;background:#fff9}
+.history-item img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;background:#e9dff2}
+.history-item strong,.history-item small{display:block;overflow-wrap:anywhere}
+.history-item small{margin-top:5px}
+.history-item .chevron{color:#82529c;font-size:24px}
+#historyPlayer{object-fit:contain;margin:18px 0 4px}
+#historyCaption{width:100%;min-height:100px;margin-top:12px;resize:vertical}
+[hidden]{display:none!important}
+#openGuide{margin-top:12px;border-color:#ded5e6;background:#fff9;color:#543569}
+.guide-steps{padding-left:1.6em}.guide-steps li{margin-bottom:24px}.guide-steps img{display:block;width:min(100%,350px);height:auto;border:1px solid #e1d6e9;border-radius:12px}
+.heading-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.heading-preview{position:relative;width:fit-content;max-width:100%;margin:auto}
+.heading-preview canvas{display:block;max-width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#121221}
+.heading-target{position:absolute;padding:0;width:min(28px,10%);height:28px;transform:translate(-50%,-50%);font-size:12px;border:1px solid #fff;color:transparent;background:#37184920}
+.heading-target[aria-pressed="true"]{background:#7a2ab244;box-shadow:0 0 0 2px #f1bbff}
+.edit-actions{display:flex;gap:5px;flex-wrap:wrap}
+.edit-actions button{min-width:44px;min-height:44px;padding:6px 10px;background:#f1e5fa;color:#52247d}
+#clipDialog{max-height:calc(100dvh - 24px);overflow:auto}
+#clipVideo{position:absolute;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none}
+.crop-stage{display:grid;justify-items:center;border-radius:12px;background:#eee7f2;padding:8px}
+#cropPreview{display:block;max-width:100%;max-height:30dvh;border:2px solid #872abd;background:#161322;border-radius:4px}
+#cropZoom,#headingSize{display:block;width:100%;accent-color:#7825ad}
+.clip-actions .primary{width:auto;margin:0}
+.timeline-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px}
+#clipTimeline{position:relative;height:56px;border-radius:8px;overflow:hidden;background:#715c7b}
+#clipFilm{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#clipFilm img{display:block;width:100%;height:56px;object-fit:cover}
+#clipWindow{position:absolute;inset-block:0;border:3px solid #ffd54d;border-radius:5px;box-shadow:0 0 0 500px #140d1d88;pointer-events:none}
+#clipWindow::after{content:"";position:absolute;inset:28% 39%;border-inline:1px solid #ffdf77}
+#clipStart{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;touch-action:none}
+#clipTimeline:focus-within{outline:2px solid #762aad;outline-offset:3px}
+</style>
+<div id="intro" hidden><div id="introScene"><div id="introText"></div></div></div>
+<main><header id="flowHeader" hidden><img src="mark.svg" width="38" height="38" alt=""><h1>旅シネマ</h1></header>
+<section id="home"><img class="home-mark" src="mark.svg" alt=""><h1>旅シネマ</h1><button type="button" id="createMovie" class="primary">動画を作る</button><button type="button" id="openHistory">作った動画を見る</button><button type="button" id="openGuide">使い方</button></section>
+<section id="history" hidden><button type="button" id="historyBack" aria-label="ホームへ戻る">←</button><h2>作った動画</h2><p class="muted">作成から30日間表示されます。</p><p id="historyStatus" role="status"></p><ul id="historyList"></ul></section>
+<section id="historyDetail" hidden><button type="button" id="historyDetailBack" aria-label="履歴へ戻る">←</button><h2 id="historyName"></h2><p class="muted" id="historyDate"></p><video id="historyPlayer" controls playsinline preload="metadata"></video><button type="button" id="historySave" class="primary">動画を保存</button><button type="button" id="historyShare" hidden>共有・写真に保存</button><details id="historyCredit" hidden><summary>SNS投稿用の画像出典</summary><textarea id="historyCaption" rows="5" aria-label="画像出典" readonly></textarea><button type="button" id="historyCopyCredit">出典をコピー</button></details><button type="button" id="historyDelete">履歴から削除</button><p id="historyDetailStatus" role="status"></p></section>
+<section id="destination" hidden><button type="button" data-back="home">戻る</button><h2>行き先を選ぶ</h2><form id="search" class="row"><input id="query" placeholder="地名・観光地を検索" aria-label="地名"><button>検索</button></form><div id="results"></div><div id="place" hidden><p id="placeName"></p><details><summary>位置を調整</summary><p class="muted">地図をタップしてズーム先を指定</p><canvas id="pin" width="500" height="220"></canvas><label>地図の範囲 <select id="mapScale"><option value="360">世界</option><option value="18">広域</option><option value="2">周辺</option></select></label><div class="row"><label>緯度<input id="lat" type="number" min="-90" max="90" step="any"></label><label>経度<input id="lon" type="number" min="-180" max="180" step="any"></label></div></details><button class="primary" id="toMedia">次へ</button></div><details id="dataUse" class="muted"><summary>データの取り扱い</summary><p>写真・動画の素材と完成した動画は端末内で処理します。完成動画とサムネイルはこの端末のブラウザ内に保存します。同じブラウザを共有する人は履歴を見られます。作成から30日を過ぎた履歴は次の起動時や履歴表示時に削除します。</p><p>地名の検索語はPhotonとウィキペディアへ、画像を取得するための地図タイルの位置はEOxCloudlessまたは国土地理院へ送信します。</p></details></section>
+<section id="files" hidden><button data-back="destination">戻る</button><h2>写真・動画を選ぶ</h2><label class="muted" for="pick">写真と動画を合わせて5〜20件</label><input id="pick" type="file" accept="image/*,video/*" multiple><div id="media"></div><p id="count"></p><small id="importNotice" role="status"></small><button class="primary" id="toSettings" disabled>次へ</button></section>
+<section id="order" hidden><button data-back="files">戻る</button><h2>素材の順番</h2><p class="muted">右端の点を長押しして移動するか、矢印で順番を変えられます。</p><small id="orderStatus" role="status"></small><small id="orderNotice" role="status"></small><progress id="orderProgress" hidden></progress><ol id="orderList"></ol><button id="orderNext" class="primary" disabled>次へ</button></section>
+<section id="guide" hidden>
+<button type="button" data-back="home">戻る</button><h2>旅シネマの使い方</h2>
+<ol class="guide-steps">
+<li><h3>行き先を選ぶ</h3><p>「動画を作る」を開き、地名や観光地を検索します。必要なら「位置を調整」でピンを動かします。</p><img src="guide/destination.webp" alt="行き先を検索する画面" loading="lazy" width="352" height="516"></li>
+<li><h3>写真・動画を並べる</h3><p>素材を5〜20件選び、上下の矢印や右端の長押しで順番を変えます。</p><img src="guide/order.webp" alt="素材の順番を変更する画面" loading="lazy" width="352" height="858"></li>
+<li><h3>映る範囲と使う場面を選ぶ</h3><p>動画の向きと1素材の長さを決め、「素材のトリミング」で縦横比を確認します。枠を見ながら拡大や位置を調整します。動画は黄色い枠を動かして使用区間を選びます。</p><img src="guide/crop.webp" alt="切り抜き枠と動画の使用区間を調整する画面" loading="lazy" width="352" height="836"></li>
+<li><h3>テキストを調整して保存する</h3><p>地球儀の見出しは列ごとにサイズと位置を調整できます。到着タイトルは線あり・なしを選び、上下の位置を決めます。到着タイトルは旅の素材が始まってから最後まで表示されます。プレビューが完成したら動画を保存できます。</p><img src="guide/titles.webp" alt="地球儀の見出しと到着タイトルの設定画面" loading="lazy" width="352" height="1021"></li>
+</ol><h3>SNSに投稿する場合</h3><p>地球儀の場面には、使った地図・衛星画像の出典を自動表示します。旅シネマのURLを投稿文に入れる操作は不要です。投稿用に編集するときは動画の出典表示が見えるようにしてください。</p><p><a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/" target="_blank" rel="noopener noreferrer">NASA</a> ・ <a href="https://maps.gsi.go.jp/development/ichiran.html#seamlessphoto" target="_blank" rel="noopener noreferrer">国土地理院</a> ・ <a href="https://cloudless.eox.at/documentation/faq" target="_blank" rel="noopener noreferrer">EOxCloudless</a></p>
+</section>
+<section id="settings" hidden>
+<button data-back="order">戻る</button><h2>動画の設定</h2>
+<label>動画の向き <select id="aspect"><option value="v">縦 9:16</option><option value="h">横 16:9</option></select></label>
+<label>1素材の長さ <select id="seconds"><option>0.5</option><option selected>1</option><option>2</option><option>3</option></select> 秒</label>
+<section id="videoCutsSection" hidden><h3>素材のトリミング</h3><p class="muted">写真・動画の縦横比を確認し、映したい範囲を選べます。</p><div id="videoCuts"></div></section>
+<label><input type="checkbox" id="headings"> 地球儀の見出し</label>
+<div id="headingFields" hidden><div class="heading-columns"><label>右列 <input id="titleRight" maxlength="26" value="一度は訪れたい"></label><label>左列 <input id="titleLeft" maxlength="26"></label></div>
+<div id="headingPreview" class="heading-preview"><canvas id="globeTitlePreview" aria-label="地球儀の見出しプレビュー"></canvas><button type="button" class="heading-target" data-column="right" aria-label="右列の見出しを選ぶ">右</button><button type="button" class="heading-target" data-column="left" aria-label="左列の見出しを選ぶ">左</button></div>
+<p id="headingSelection" role="status"></p><div class="edit-actions" id="headingArrows" aria-label="選択した列の位置"><button type="button" data-dx="-1" aria-label="左へ">←</button><button type="button" data-dy="-1" aria-label="上へ">↑</button><button type="button" data-dy="1" aria-label="下へ">↓</button><button type="button" data-dx="1" aria-label="右へ">→</button></div>
+<label>選択した列の文字サイズ <input id="headingSize" type="range" min="60" max="160" step="5" value="100"></label>
+</div>
+<fieldset id="titleOptions"><legend>到着タイトル</legend><div class="title-grid"><label class="title-option"><input type="radio" name="arrivalStyle" value="center" checked><canvas aria-hidden="true"></canvas><span>区切り線なし</span></label><label class="title-option"><input type="radio" name="arrivalStyle" value="line"><canvas aria-hidden="true"></canvas><span>区切り線あり</span></label></div></fieldset>
+<div class="edit-actions" id="arrivalArrows" aria-label="到着タイトルの位置"><button type="button" data-dy="-1" aria-label="到着タイトルを上へ">↑</button><button type="button" data-dy="1" aria-label="到着タイトルを下へ">↓</button></div>
+<div id="arrivalFields"><label>地名の英字表記 <input id="englishPlace" maxlength="64" placeholder="自動入力されない場合は入力"></label></div>
+<p id="duration"></p><button class="primary" id="render">プレビューを作る</button></section>
+<section id="preview" hidden><button id="backSettings" data-back="settings">戻る</button><h2>プレビュー</h2><p id="status" role="status"></p><progress id="progress" max="1" hidden></progress><video id="player" controls playsinline hidden></video><button id="save" class="primary" hidden>動画を保存</button><button id="shareVideo" type="button" hidden>共有・写真に保存</button><div id="captionPanel" hidden><label for="imageryCaption">SNS投稿用の画像出典</label><p class="muted"><small>動画を投稿するときに、以下の出典を同じ投稿のキャプションや概要欄に貼り付けてください。</small></p><textarea id="imageryCaption" readonly rows="6"></textarea><button type="button" id="copyCaption">出典をコピー</button><small id="captionNotice" role="status"></small></div><div id="saved" hidden><button id="rotate"></button> <button id="done">完了</button></div></section>
+<dialog id="historyDeleteDialog" aria-labelledby="historyDeleteTitle"><h2 id="historyDeleteTitle">この動画を履歴から削除しますか？</h2><p>写真アプリやダウンロード先に保存した動画は残ります。</p><div class="dialog-actions"><button type="button" id="historyDeleteCancel" autofocus>キャンセル</button><button type="button" id="historyDeleteConfirm">削除する</button></div></dialog>
+<div id="exportDecoder" aria-hidden="true"></div><dialog id="clipDialog" aria-labelledby="clipName">
+<h2 id="clipName"></h2><p class="muted" id="cropDimensions"></p>
+<div class="crop-stage"><canvas id="cropPreview" aria-label="切り抜きのプレビュー"></canvas></div>
+<video id="clipVideo" playsinline muted preload="auto"></video>
+<label>拡大 <input id="cropZoom" type="range" min="100" max="300" step="1" value="100"></label>
+<div class="edit-actions" id="cropArrows" aria-label="切り抜きの位置"><button type="button" data-dx="-1" aria-label="切り抜き枠を左へ">←</button><button type="button" data-dy="-1" aria-label="切り抜き枠を上へ">↑</button><button type="button" data-dy="1" aria-label="切り抜き枠を下へ">↓</button><button type="button" data-dx="1" aria-label="切り抜き枠を右へ">→</button><button type="button" id="cropReset">中央に戻す</button></div>
+<div id="clipTime" hidden><h3>使う場面</h3><div class="timeline-row"><button id="playClip" type="button" aria-label="選んだ範囲を再生">▶</button><div id="clipTimeline">
+<div id="clipFilm" aria-hidden="true"></div><div id="clipWindow" aria-hidden="true"></div><input id="clipStart" type="range" min="0" step="any" aria-label="動画の開始位置">
+</div></div><p id="clipRange" role="status"></p><button id="autoClip" type="button">自動に戻す</button></div>
+<p id="cropStatus" role="status"></p><div class="clip-actions"><button id="closeClip" type="button">キャンセル</button><button id="applyClip" class="primary" type="button">適用</button></div>
+</dialog>
+<p id="notice" role="alert"></p></main><script src="world.js"></script><script src="places.js"></script><script src="earth-source.js"></script><script src="satellite.js"></script><script src="mp4-muxer.js"></script><script src="history.js"></script><script src="app.js"></script></html>
