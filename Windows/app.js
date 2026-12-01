@@ -1506,6 +1506,12 @@ $('done').onclick = () => {
   media();
   show('home');
 };
+// 素材を選んだあと、保存する前に再読み込みやタブを閉じる操作をしたら確認を出す(選んだ素材は端末内にしか無いため)。
+window.addEventListener('beforeunload',event => {
+  if (!rendering && !(assets.length && $('saved').hidden)) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
 window.addEventListener('popstate',() => {
   backGuard = false;
   if (deleteDialog.open) {
