@@ -31,7 +31,15 @@ world.src = worldSource;
 const loadedWorld = world.decode();
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 function notice(message = '') { $('notice').textContent = message; }
+// 端末の「戻る」(Androidの戻るボタン・ブラウザの戻る・スワイプ)でアプリを閉じず、画面内の「戻る」と同じ動きにする。
+// 履歴には見張り用の項目を1つだけ積む。ホームでは積まないので、ホームで戻るとそのままアプリを離れられる。
+let backGuard = false;
+function armBackGuard() {
+  if (backGuard) return;
+  try { history.pushState({tabiBackGuard:true},''); backGuard = true; } catch {}
+}
 function show(stage) {
+  if (stage !== 'home') armBackGuard();
   if (stage !== 'historyDetail' && historyURL) {
     const player = $('historyPlayer');
     player.pause();
@@ -1498,4 +1506,26 @@ $('done').onclick = () => {
   media();
   show('home');
 };
+window.addEventListener('popstate',() => {
+  backGuard = false;
+  if (deleteDialog.open) {
+    if (!deleteConfirm.disabled) deleteDialog.close();
+    armBackGuard();
+    return;
+  }
+  if (clipDialog.open) {
+    clipDialog.close();
+    armBackGuard();
+    return;
+  }
+  const current = stages.find(id => !$(id).hidden);
+  if (!current || current === 'home') return;
+  const back = $(current).querySelector('.back');
+  if (rendering || nativeSave || !back || back.disabled) {
+    armBackGuard();
+    notice(rendering ? '動画の作成中です。完成までこの画面でお待ちください。' : '');
+    return;
+  }
+  back.click();
+});
 media();
