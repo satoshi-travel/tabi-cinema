@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src https://cwulnisorrucpmglwjtr.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>旅シネマ 公式サイト</title>
@@ -122,6 +122,35 @@ th{width:9.5em;font-weight:700;color:var(--accent);background:color-mix(in srgb,
 .priv ul{margin:10px 0 0;padding-left:1.2em}
 .priv strong{color:var(--ink)}
 
+/* contact */
+.contact{background:var(--tint)}
+.cform{display:grid;gap:8px;margin-top:28px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px}
+.cform label{font-weight:700;font-size:15px}
+.cform select,.cform textarea{font:16px/1.6 var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+.cform textarea{resize:vertical}
+.cform select:focus-visible,.cform textarea:focus-visible,.agree input:focus-visible{outline:3px solid #c79bff;outline-offset:2px}
+.count{font-size:13px;color:var(--soft);text-align:right;margin:-4px 0 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.pubnote{font-size:14px;color:var(--soft);background:var(--tint);border-radius:12px;padding:12px 14px;margin-top:6px}
+.agree{display:flex;gap:10px;align-items:center;font-weight:500!important;min-height:44px}
+.agree input{width:20px;height:20px;accent-color:#7c2bc4}
+.cform .btn{justify-self:start;border:0;cursor:pointer;font:700 16px var(--sans)}
+.cform .btn:disabled{opacity:.6;cursor:wait}
+.contact-msg{font-size:15px;min-height:1.6em}
+.contact-msg.ok{color:light-dark(#1d7a46,#7ee2a8)}.contact-msg.err{color:light-dark(#b3261e,#ffb4ab)}
+.qa-title{margin-top:8px}
+.qa-list{display:grid;gap:12px;margin-top:20px}
+.qa{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 18px}
+.qa summary{cursor:pointer;list-style:none;padding:16px 0;display:grid;gap:6px}
+.qa summary::-webkit-details-marker{display:none}
+.qa-cat{font-size:12px;font-weight:700;color:var(--accent)}
+.qa-q{font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
+.qa-a{border-top:1px solid var(--line);padding:14px 0 18px}
+.qa-label{font-size:13px;font-weight:700;color:var(--accent)}
+.qa-text{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}
+.qa-date{font-size:12px;color:var(--soft);margin-top:10px}
+.qa-empty{color:var(--soft);font-size:15px}
+
 /* sns */
 .sns{background:radial-gradient(100% 120% at 20% 0%,var(--night2),var(--night) 65%);color:#fff;text-align:center;position:relative;overflow:hidden}
 .sns .lead{color:#c8b9da;margin:14px auto 0}
@@ -155,7 +184,7 @@ footer a{color:#d7c8ea}
 
 <header><nav class="nav" aria-label="メイン">
   <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>旅シネマ</a>
-  <div class="links"><a href="#features">特徴</a><a href="#works">作品例</a><a href="#howto">使い方</a><a href="#info">アプリ情報</a><a href="#sns">SNS</a></div>
+  <div class="links"><a href="#features">特徴</a><a href="#works">作品例</a><a href="#howto">使い方</a><a href="#info">アプリ情報</a><a href="#contact">お問い合わせ</a><a href="#sns">SNS</a></div>
   <a class="btn main" href="./app/">アプリを開く</a>
 </nav></header>
 
@@ -251,11 +280,36 @@ footer a{color:#d7c8ea}
       <strong>データの取り扱い（要点）</strong>
       <ul>
         <li>写真・動画のファイルはサーバーに送信しません。</li>
-        <li>外部へ送るのは、地名検索の入力と、地図・衛星画像を取得するための位置情報だけです。</li>
+        <li>外部へ送るのは、地名検索の入力、地図・衛星画像を取得するための位置情報、利用者数を数えるための端末ごとのランダムな番号（1日1回）だけです。</li>
         <li>作った動画の履歴は、お使いのブラウザの中にだけ保存されます。</li>
       </ul>
       <p style="margin-top:10px"><a href="privacy.html">プライバシーポリシー（全文）</a></p>
     </div>
+  </div>
+</div></section>
+
+<section class="band contact" id="contact"><div class="wrap two">
+  <div>
+    <h2>お問い合わせ</h2>
+    <p class="lead">使い方の質問、改善してほしい点、不具合の報告などをお寄せください。</p>
+    <form id="contact-form" class="cform" novalidate>
+      <label for="contact-cat">種類</label>
+      <select id="contact-cat">
+        <option>質問</option><option>改善の要望</option><option>不具合の報告</option><option>その他</option>
+      </select>
+      <label for="contact-body">内容</label>
+      <textarea id="contact-body" rows="6" maxlength="1000" placeholder="例：縦版で作った動画を横版にも作り直せますか？"></textarea>
+      <p class="count" id="contact-count">0 / 1000</p>
+      <div class="hp" aria-hidden="true"><label for="contact-hp">この欄は空のままにしてください</label><input id="contact-hp" tabindex="-1" autocomplete="off"></div>
+      <p class="pubnote">お寄せいただいた内容は、回答とあわせてこのサイトで公開します。お名前、連絡先、写真の場所など、個人が分かる情報は書かないでください。個別の返信はしていません。</p>
+      <label class="agree"><input type="checkbox" id="contact-agree"> 公開されることを確認しました</label>
+      <button class="btn main" id="contact-send" type="submit">送信する</button>
+      <p class="contact-msg" id="contact-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+  <div>
+    <h3 class="qa-title">みなさんからのお問い合わせ</h3>
+    <div id="qa-list" class="qa-list"><p class="qa-empty">読み込んでいます…</p></div>
   </div>
 </div></section>
 
@@ -284,10 +338,11 @@ footer a{color:#d7c8ea}
     <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/" target="_blank" rel="noopener">NASA Earth Observatory / Blue Marble Next Generation</a>（全球画像を加工）、
     <a href="https://maps.gsi.go.jp/development/ichiran.html#seamlessphoto" target="_blank" rel="noopener">国土地理院「全国最新写真（シームレス）」</a>（地理院タイルを加工）、
     <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH（Contains modified Copernicus Sentinel data 2016、<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>）</p>
-  <p><a href="privacy.html">プライバシーポリシー</a>　<a href="https://www.instagram.com/tabi_cinema/" target="_blank" rel="noopener">お問い合わせ（Instagram DM）</a></p>
+  <p><a href="privacy.html">プライバシーポリシー</a>　<a href="#contact">お問い合わせ</a></p>
   <p>© 2026 旅シネマ</p>
 </div></footer>
 
 <script src="assets/site.js"></script>
+<script src="assets/contact.js"></script>
 </body>
 </html>
