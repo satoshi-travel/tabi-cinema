@@ -100,6 +100,7 @@ main:has(#preview:not([hidden])) .steps li:nth-child(5){font-weight:700;color:#4
 #introText{text-align:center;font-family:var(--serif);font-size:clamp(19px,5vw,25px);letter-spacing:.12em;z-index:2;text-shadow:0 2px 14px #0008}
 #introText img{filter:drop-shadow(0 0 18px #c06bff88)}
 #introText h1{color:#fff}
+#introText .phrase{display:inline-block}
 
 /* ホーム */
 main:has(#home:not([hidden])){background:radial-gradient(130% 60% at 50% 105%,#6a2c8f 0%,#2e1850 40%,var(--night) 78%);color:#fff}

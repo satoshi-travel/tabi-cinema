@@ -98,7 +98,13 @@ async function launch() {
     scene.querySelectorAll('.fly').forEach(img => img.remove());
   }
   await playScene(() => {
-    text.textContent = '旅を、色褪せない映像に。';
+    // 読点で折り返す(狭い画面で「に。」だけが次の行に残らないように)
+    text.replaceChildren(...['旅の景色を、','色褪せないシネマに。'].map(phrase => {
+      const span = document.createElement('span');
+      span.className = 'phrase';
+      span.textContent = phrase;
+      return span;
+    }));
     frames.forEach((img,index) => {
       img.alt = '';
       img.className = 'fly';
