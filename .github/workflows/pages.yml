@@ -3,7 +3,7 @@ name: Deploy web app to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["Windows/**", ".github/workflows/pages.yml"]
+    paths: ["Windows/**", "site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -27,8 +27,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      # 公式サイト(site/)をトップに、アプリ本体(Windows/)を /app/ に置く
+      - name: Assemble site
+        run: |
+          mkdir -p _site/app
+          cp -R site/. _site/
+          cp -R Windows/. _site/app/
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
-          path: Windows
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
