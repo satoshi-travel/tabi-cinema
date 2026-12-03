@@ -320,7 +320,7 @@ function satelliteRenderer(place,layers,showCredits = true) {
 
     const credits = [earthCredit];
     ctx.save();
-    ctx.imageSmoothingQuality = 'medium';
+    ctx.imageSmoothingQuality = 'high';
     ctx.translate(x,y);
     ctx.rotate(bank);
     ctx.scale(1,tilt);

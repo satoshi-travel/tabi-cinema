@@ -416,6 +416,9 @@ function crop(ctx, source, w, h, framing=defaultCrop) {
   const width = w/scale, height = h/scale;
   const left = Math.max(0,sw-width)*(1+framing.x)/2;
   const top = Math.max(0,sh-height)*(1+framing.y)/2;
+  // 縮小・拡大で輪郭がギザギザにならないよう、高品質の補間で描く
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(source,left,top,width,height,0,0,w,h);
 }
 function attachVideo(url,preload) {
@@ -442,7 +445,9 @@ async function preparePhoto(image) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1,Math.round(image.naturalWidth*scale));
   canvas.height = Math.max(1,Math.round(image.naturalHeight*scale));
-  canvas.getContext('2d',{alpha:false}).drawImage(image,0,0,canvas.width,canvas.height);
+  const context = canvas.getContext('2d',{alpha:false});
+  context.imageSmoothingQuality = 'high'; // 大きな写真を縮小するときのギザギザ・モアレを抑える
+  context.drawImage(image,0,0,canvas.width,canvas.height);
   try {
     return await new Promise(resolve => canvas.toBlob(resolve,'image/jpeg',.93));
   } finally {
