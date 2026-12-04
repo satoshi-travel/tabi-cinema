@@ -31,7 +31,15 @@ world.src = worldSource;
 const loadedWorld = world.decode();
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 function notice(message = '') { $('notice').textContent = message; }
+// 端末の「戻る」(Androidの戻るボタン・ブラウザの戻る・スワイプ)でアプリを閉じず、画面内の「戻る」と同じ動きにする。
+// 履歴には見張り用の項目を1つだけ積む。ホームでは積まないので、ホームで戻るとそのままアプリを離れられる。
+let backGuard = false;
+function armBackGuard() {
+  if (backGuard) return;
+  try { history.pushState({tabiBackGuard:true},''); backGuard = true; } catch {}
+}
 function show(stage) {
+  if (stage !== 'home') armBackGuard();
   if (stage !== 'historyDetail' && historyURL) {
     const player = $('historyPlayer');
     player.pause();
@@ -90,7 +98,13 @@ async function launch() {
     scene.querySelectorAll('.fly').forEach(img => img.remove());
   }
   await playScene(() => {
-    text.textContent = '旅を、色褪せない映像に。';
+    // 読点で折り返す(狭い画面で「に。」だけが次の行に残らないように)
+    text.replaceChildren(...['旅の景色を、','色褪せないシネマに。'].map(phrase => {
+      const span = document.createElement('span');
+      span.className = 'phrase';
+      span.textContent = phrase;
+      return span;
+    }));
     frames.forEach((img,index) => {
       img.alt = '';
       img.className = 'fly';
@@ -402,6 +416,9 @@ function crop(ctx, source, w, h, framing=defaultCrop) {
   const width = w/scale, height = h/scale;
   const left = Math.max(0,sw-width)*(1+framing.x)/2;
   const top = Math.max(0,sh-height)*(1+framing.y)/2;
+  // 縮小・拡大で輪郭がギザギザにならないよう、高品質の補間で描く
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(source,left,top,width,height,0,0,w,h);
 }
 function attachVideo(url,preload) {
@@ -428,7 +445,9 @@ async function preparePhoto(image) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1,Math.round(image.naturalWidth*scale));
   canvas.height = Math.max(1,Math.round(image.naturalHeight*scale));
-  canvas.getContext('2d',{alpha:false}).drawImage(image,0,0,canvas.width,canvas.height);
+  const context = canvas.getContext('2d',{alpha:false});
+  context.imageSmoothingQuality = 'high'; // 大きな写真を縮小するときのギザギザ・モアレを抑える
+  context.drawImage(image,0,0,canvas.width,canvas.height);
   try {
     return await new Promise(resolve => canvas.toBlob(resolve,'image/jpeg',.93));
   } finally {
@@ -1135,15 +1154,36 @@ const exportFPS = 30;
 function framePainter(canvas,globe,settings) {
   const {width,height} = canvas;
   const ctx = canvas.getContext('2d',{alpha:false});
-  return (time,source,framing) => {
+  // 地球から旅先に降り立った瞬間の画を、最初の素材の頭で溶かして切り替える(急に画が変わらないように)
+  const fade = Math.min(.4,settings.seconds*.5);
+  let arrival;
+  const draw = (time,source,framing) => {
     if (time<4) globe(ctx,width,height,time/4);
     else {
       ctx.fillStyle = '#121221';
       ctx.fillRect(0,0,width,height);
       crop(ctx,source,width,height,framing);
+      const blend = 1-(time-4)/fade;
+      if (blend>0) {
+        if (!arrival) {
+          arrival = document.createElement('canvas');
+          arrival.width = width;
+          arrival.height = height;
+          globe(arrival.getContext('2d',{alpha:false}),width,height,1);
+        }
+        ctx.save();
+        ctx.globalAlpha = blend*blend*(3-2*blend);
+        ctx.drawImage(arrival,0,0);
+        ctx.restore();
+      } else if (arrival) {
+        arrival.width = arrival.height = 0;
+        arrival = undefined;
+      }
     }
     titles(ctx,width,height,time,settings);
   };
+  draw.blendUntil = 4+fade;
+  return draw;
 }
 function requireForeground() {
   if (document.hidden) throw new Error('画面を開いたまま、もう一度作成してください。');
@@ -1194,7 +1234,7 @@ async function encodeMP4(canvas,draw,seconds,total) {
             throw new Error('動画フレームの取得が遅いため、互換モードに切り替えます。');
           }
         }
-        if (stepping || asset.isVideo) draw(time,source,currentFraming(asset));
+        if (stepping || asset.isVideo || time<draw.blendUntil) draw(time,source,currentFraming(asset));
       }
       const timestamp = Math.round(index*1000000/exportFPS);
       const next = Math.round((index+1)*1000000/exportFPS);
@@ -1498,4 +1538,32 @@ $('done').onclick = () => {
   media();
   show('home');
 };
+// 素材を選んだあと、保存する前に再読み込みやタブを閉じる操作をしたら確認を出す(選んだ素材は端末内にしか無いため)。
+window.addEventListener('beforeunload',event => {
+  if (!rendering && !(assets.length && $('saved').hidden)) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
+window.addEventListener('popstate',() => {
+  backGuard = false;
+  if (deleteDialog.open) {
+    if (!deleteConfirm.disabled) deleteDialog.close();
+    armBackGuard();
+    return;
+  }
+  if (clipDialog.open) {
+    clipDialog.close();
+    armBackGuard();
+    return;
+  }
+  const current = stages.find(id => !$(id).hidden);
+  if (!current || current === 'home') return;
+  const back = $(current).querySelector('.back');
+  if (rendering || nativeSave || !back || back.disabled) {
+    armBackGuard();
+    notice(rendering ? '動画の作成中です。完成までこの画面でお待ちください。' : '');
+    return;
+  }
+  back.click();
+});
 media();
